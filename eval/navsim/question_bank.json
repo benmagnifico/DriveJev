@@ -1,0 +1,154 @@
+{
+ "taxonomy": {
+  "longitudinal": [
+   "accelerate",
+   "keep_speed",
+   "decelerate",
+   "decelerate_to_stop",
+   "stop_or_hold",
+   "creep",
+   "yield"
+  ],
+  "lateral": [
+   "keep_lane",
+   "turn_left",
+   "turn_right",
+   "change_lane_left",
+   "change_lane_right",
+   "nudge_left",
+   "nudge_right",
+   "borrow_left",
+   "borrow_right"
+  ]
+ },
+ "stems": {
+  "longitudinal": [
+   "What should the ego vehicle do with its speed over the next few seconds?",
+   "Which speed decision is appropriate for the ego vehicle right now?",
+   "How should the ego vehicle manage its speed in the next few seconds?"
+  ],
+  "lateral": [
+   "What should the ego vehicle do laterally over the next few seconds?",
+   "Which steering or lane decision is appropriate for the ego vehicle right now?",
+   "How should the ego vehicle position itself on the road in the next few seconds?"
+  ],
+  "combined": [
+   "Which combined speed and lateral decision should the ego vehicle take now?",
+   "What should the ego vehicle do next, in terms of both speed and lane position?",
+   "Which overall driving decision fits the next few seconds best?"
+  ]
+ },
+ "combined_templates": [
+  "{lon} and {lat_lc}",
+  "{lat} and {lon_lc}"
+ ],
+ "wording_bank": {
+  "longitudinal": {
+   "accelerate": [
+    "Speed up",
+    "Pick up speed",
+    "Gradually increase speed",
+    "Gain speed smoothly"
+   ],
+   "keep_speed": [
+    "Hold the current speed",
+    "Keep a steady speed",
+    "Carry on at about the same speed",
+    "Neither speed up nor slow down"
+   ],
+   "decelerate": [
+    "Ease off and lose some speed",
+    "Reduce speed",
+    "Brake gently to shed some speed",
+    "Let the speed come down a little"
+   ],
+   "decelerate_to_stop": [
+    "Brake smoothly to a full stop",
+    "Brake to a halt",
+    "Bring the car to a standstill",
+    "Slow the car until it is stationary"
+   ],
+   "stop_or_hold": [
+    "Stay stopped",
+    "Remain at a standstill",
+    "Hold the car still and wait",
+    "Keep the car stationary for now"
+   ],
+   "creep": [
+    "Creep forward slowly",
+    "Inch forward at walking pace",
+    "Roll forward very slowly",
+    "Edge forward carefully at crawling speed"
+   ],
+   "yield": [
+    "Give way to the other road user",
+    "Let the crossing road user go first",
+    "Hold back so the other party can pass first",
+    "Wait for the other road user to clear the path"
+   ]
+  },
+  "lateral": {
+   "keep_lane": [
+    "Stay in the current lane",
+    "Keep to the present lane",
+    "Continue within this lane",
+    "Follow the current lane"
+   ],
+   "turn_left": [
+    "Make a left turn",
+    "Take the left turn ahead",
+    "Steer through a left turn",
+    "Go left at the turn"
+   ],
+   "turn_right": [
+    "Make a right turn",
+    "Take the right turn ahead",
+    "Steer through a right turn",
+    "Go right at the turn"
+   ],
+   "change_lane_left": [
+    "Change to the lane on the left",
+    "Move over into the left lane",
+    "Switch one lane to the left",
+    "Merge into the adjacent lane on the left"
+   ],
+   "change_lane_right": [
+    "Change to the lane on the right",
+    "Move over into the right lane",
+    "Switch one lane to the right",
+    "Merge into the adjacent lane on the right"
+   ],
+   "nudge_left": [
+    "Shift slightly left while staying in the lane",
+    "Move toward the left side of the lane to keep clear",
+    "Give extra room by edging left without leaving the lane",
+    "Nudge left inside the current lane"
+   ],
+   "nudge_right": [
+    "Shift slightly right while staying in the lane",
+    "Move toward the right side of the lane to keep clear",
+    "Give extra room by edging right without leaving the lane",
+    "Nudge right inside the current lane"
+   ],
+   "borrow_left": [
+    "Briefly use the lane on the left to get around the obstruction, then come back",
+    "Pass the blockage through the left lane and return to this lane",
+    "Go around on the left using the neighbouring lane, then move back",
+    "Swing out into the left lane to pass, then return"
+   ],
+   "borrow_right": [
+    "Briefly use the lane on the right to get around the obstruction, then come back",
+    "Pass the blockage through the right lane and return to this lane",
+    "Go around on the right using the neighbouring lane, then move back",
+    "Swing out into the right lane to pass, then return"
+   ]
+  }
+ },
+ "context_template": "Front camera images are given at 0.5 second spacing, oldest first; the last image is the current moment. Current ego speed: {v:.1f} m/s. Current longitudinal acceleration: {a:+.1f} m/s^2. Navigation: {nav}.",
+ "navigation_texts": [
+  "the route continues to the left",
+  "the route continues straight ahead",
+  "the route continues to the right",
+  "no route information"
+ ]
+}

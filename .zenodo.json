@@ -1,29 +1,48 @@
 {
-  "title": "DriveJev: Real-Time Driving Behaviour Selection with a Vision-Language Decision Model",
+  "title": "DriveJev: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection",
   "upload_type": "software",
   "access_right": "open",
   "license": "mit",
   "language": "eng",
   "creators": [
-    {"name": "Li, Jingguang"},
-    {"name": "Ma, Kailang"},
-    {"name": "Guo, Zuyi"},
-    {"name": "Wu, Yebo"},
-    {"name": "Huang, Heye"}
+    {
+      "name": "Li, Jingguang"
+    },
+    {
+      "name": "Ma, Kailang"
+    },
+    {
+      "name": "Guo, Zuyi"
+    },
+    {
+      "name": "Wu, Yebo"
+    },
+    {
+      "name": "Choi, Kyunghwan"
+    },
+    {
+      "name": "Huang, Heye"
+    }
   ],
-  "description": "<p>DriveJev is an open-source, efficient System I decision model for autonomous driving. At every decision it looks at three camera frames and a short description of the situation, scores the behaviours the car can carry out at that instant (cruise, stop at the line, hold, start, turn, yield, brake) and returns a probability for each in one forward pass. A local executor turns the chosen behaviour into steering and speed. DriveJev drives closed loop in the JevPilot town, city and interstate with traffic, pedestrians, traffic lights, stop signs and scripted multi-agent interactions.</p><p>On held-out closed-loop tests DriveJev 1.0 reaches the destination with no collision and no violation in 28 of 35 interaction episodes and 25 of 28 base episodes, meets 241 of 242 scripted hazards without contact and makes a decision in 111 ms on one GPU.</p><p>This archive holds the DriveJev code: prompt compiler, image patching, decision head and driving policy, the HTTP model service, the JevPilot closed-loop harness with hazard and interaction scenarios, the test suites and summarizer, the interactive demo and the documentation. The model weights are on Hugging Face at <a href=\"https://huggingface.co/benmagnifico/DriveJev-4B\">benmagnifico/DriveJev-4B</a> (tag v1.0). JevPilot is a git submodule and is not included in this archive; it is available at <a href=\"https://github.com/standardagents/jevpilot\">standardagents/jevpilot</a> (commit e1beeb13b9a928fb76f167f86af584f4ce9cf180 is the one used here).</p>",
+  "description": "<p>DriveJev is a vision-language decision model that changes the driving decision from generating an answer to selecting among executable actions. It writes each decision as a multiple-choice question whose stem holds multi-camera images and the ego-vehicle state and whose options are the meta-actions that a low-level planner can execute at that moment. It adds low-rank adaptation and a decision head to a frozen driving VLM, scores all options in one forward pass, and uses conformal prediction to lower the speed command by one level when unsure. On the Bench2Drive closed-loop benchmark, DriveJev decides in only 171.8 ms. On real-image driving questions from VLADBench and WaymoQA, it is 1.49 and 4.40 points more accurate than Qwen-Drive-1.0.</p><p>This archive holds the DriveJev inference code (prompt formats, decision head, decision modules on one shared backbone, conformal slow-down), the evaluation code for VLADBench, WaymoQA and the NAVSIM held-out meta-action questions, the open-loop replay demo, and, in the jevpilot folder, the JevPilot driving module with its simulator adapter, test suites and live demo. The model weights are on Hugging Face at <a href=\"https://huggingface.co/benmagnifico/DriveJev-4B\">benmagnifico/DriveJev-4B</a>. JevPilot is a git submodule and is not included in this archive; it is available at <a href=\"https://github.com/standardagents/jevpilot\">standardagents/jevpilot</a>. The training code is not released.</p>",
   "keywords": [
     "autonomous driving",
     "vision-language model",
     "decision model",
-    "closed-loop evaluation",
-    "imitation learning",
-    "JevPilot"
+    "decision latency",
+    "calibration",
+    "conformal prediction",
+    "Bench2Drive"
   ],
   "related_identifiers": [
     {
       "identifier": "https://huggingface.co/benmagnifico/DriveJev-4B",
       "relation": "isSupplementedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "https://benmagnifico.github.io/DriveJev/",
+      "relation": "isDocumentedBy",
       "resource_type": "other"
     },
     {

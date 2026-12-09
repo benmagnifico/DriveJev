@@ -56,7 +56,10 @@ def load_head(path, device="cpu"):
     path = Path(path)
     if path.suffix == ".safetensors":
         from safetensors.torch import load_file
-        config = json.loads((path.parent / "drivejev_config.json").read_text())
+        meta = path.parent / "module.json"           # release layout with modules/ (DriveJev-4B main branch)
+        if not meta.exists():
+            meta = path.parent / "drivejev_config.json"  # single-module layout (tag v1.0)
+        config = json.loads(meta.read_text())
         head = build_head(config["head"])
         head.load_state_dict(load_file(str(path)), strict=True)
         head.temperature = float(config.get("temperature", 1.0))
@@ -98,8 +101,14 @@ class DrivingPolicy:
         root = Path(path)
         if not root.exists():
             from huggingface_hub import snapshot_download
-            root = Path(snapshot_download(str(path)))
+            root = Path(snapshot_download(str(path), allow_patterns=["drivejev_config.json", "backbone/*",
+                                                                      "modules/jevpilot/*", "head.safetensors"]))
         config = json.loads((root / "drivejev_config.json").read_text())
+        if "modules" in config:                       # the JevPilot module sits in modules/jevpilot/
+            top = root
+            root = root / config["modules"]["jevpilot"]
+            config = json.loads((root / "module.json").read_text())
+            config["backbone"] = str(top / "backbone")
         backbone = config.get("backbone", "backbone")
         backbone = base_model or (str(root / backbone) if (root / backbone).exists() else backbone)
         encoder = Encoder(str(backbone), device=device, image_mode=image_mode)

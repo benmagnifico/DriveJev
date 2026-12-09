@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you find DriveJev helpful, please cite it as below."
 type: software
 doi: 10.5281/zenodo.23118991
-version: 1.0.1
-date-released: "2026-10-03"
+version: 1.0.2
+date-released: "2026-12-09"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.23118991
@@ -11,7 +11,7 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.23118992
     description: "DriveJev 1.0.1"
-title: "DriveJev: Real-Time Driving Behaviour Selection with a Vision-Language Decision Model"
+title: "DriveJev: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection"
 authors:
   - given-names: Jingguang
     family-names: Li
@@ -21,15 +21,18 @@ authors:
     family-names: Guo
   - given-names: Yebo
     family-names: Wu
+  - given-names: Kyunghwan
+    family-names: Choi
   - given-names: Heye
     family-names: Huang
 abstract: >-
-  DriveJev is an open-source, efficient System I decision model for autonomous
-  driving. At every decision it looks at three camera frames and a short
-  description of the situation, scores the behaviours the car can carry out at
-  that instant and returns a probability for each in one forward pass. A local
-  executor turns the chosen behaviour into steering and speed in the JevPilot
-  closed-loop driving world.
+  DriveJev is a vision-language decision model that changes the driving
+  decision from generating an answer to selecting among executable actions. It
+  writes each decision as a multiple-choice question whose options are the
+  meta-actions that a low-level planner can execute at that moment, adds
+  low-rank adaptation and a decision head to a frozen driving VLM, scores all
+  options in one forward pass, and uses conformal prediction to lower the speed
+  command by one level when unsure.
 repository-code: "https://github.com/benmagnifico/DriveJev"
 url: "https://huggingface.co/benmagnifico/DriveJev-4B"
 license: MIT
@@ -37,6 +40,7 @@ keywords:
   - autonomous driving
   - vision-language model
   - decision model
-  - closed-loop evaluation
-  - imitation learning
-  - JevPilot
+  - decision latency
+  - calibration
+  - conformal prediction
+  - Bench2Drive

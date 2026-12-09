@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveJev: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection</title>
+<meta name="description" content="DriveJev selects among the meta-actions a low-level planner can execute, scoring every option in one forward pass of a driving VLM, with calibrated probabilities and a conformal slow-down.">
+<meta property="og:title" content="DriveJev">
+<meta property="og:description" content="A calibrated vision-language decision model for real-time driving behaviour selection.">
+<meta property="og:image" content="assets/figures/fig1_motivation.png">
+<style>
+:root{--indigo:#4B44C6;--coral:#E8453C;--ink:#1E2235;--mute:#6E7283;--line:#E3E4EB;--soft:#F6F6FA;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--indigo);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 80px}
+header{text-align:center;padding:46px 0 0}
+h1{font-family:"Times New Roman",Georgia,serif;font-size:2.45rem;line-height:1.17;font-weight:700;margin:0 auto 26px;max-width:880px;text-wrap:balance}
+h1 .name{color:var(--indigo)}
+.authors{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;max-width:860px;margin:0 auto;font-size:1.06rem}
+.authors span{white-space:nowrap}
+sup{font-size:.66em;line-height:0;margin-left:1px;color:var(--coral)}
+.affils{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;max-width:880px;margin:12px auto 0;color:var(--mute);font-size:.9rem;line-height:1.5}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 17px 8px 14px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem;line-height:1.2}
+a.btn:hover{background:var(--indigo);border-color:var(--indigo);text-decoration:none}
+.btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.todo{background:none;color:var(--mute);border:1px dashed #B5B7C4;cursor:default}
+.btn.todo em{font-style:normal;font-size:.75rem;padding:1px 7px;border-radius:999px;background:var(--soft)}
+td sup{color:var(--mute);margin-left:1px}
+.abstract-fig{margin-top:30px}
+main section{margin-top:72px}
+h2{font-size:1.5rem;line-height:1.3;font-weight:650;text-align:center;margin:0 0 22px}
+h3{font-size:1.08rem;font-weight:650;margin:34px 0 6px;text-align:center}
+.sub{max-width:820px;margin:0 auto 18px;text-align:center;color:var(--mute);font-size:.92rem;line-height:1.55}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto}
+figcaption{max-width:820px;margin:14px auto 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+figcaption b{color:var(--ink);font-weight:600}
+.abstract-fig figcaption,.method-fig figcaption{text-align:center}
+.prose{max-width:820px;margin:0 auto}
+.prose p{margin:0 0 1em}
+.method-fig{margin-top:30px}
+.clips{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 18px}
+.clips.three{grid-template-columns:repeat(3,1fr)}
+.clip video{display:block;width:100%;height:auto;background:#000;border-radius:8px}
+.clip figcaption{margin:8px 0 0;text-align:center;font-size:.86rem}
+.result+.result{margin-top:56px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;margin:0 auto;font-size:.86rem;line-height:1.35;font-variant-numeric:tabular-nums;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+th,td{padding:5px 9px;text-align:center}
+th{font-weight:600}
+thead tr:last-child th{border-bottom:1px solid var(--ink)}
+th.cmid{background:linear-gradient(var(--ink),var(--ink)) bottom/calc(100% - 12px) 1px no-repeat}
+.l{text-align:left}
+tr.rule>*{border-top:1px solid var(--ink)}
+tr.ours>td:first-child{color:var(--coral);font-weight:600}
+tr.muted td{color:#9A9DAB}
+.bib{position:relative;max-width:820px;margin:0 auto}
+pre{margin:0;padding:16px 18px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font:13.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:5.2em}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:.8rem;padding:4px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+.copy:hover{border-color:var(--indigo);color:var(--indigo)}
+.note{text-align:center;color:var(--mute);font-size:.88rem;margin:10px 0 0}
+footer{margin-top:72px;text-align:center;color:var(--mute);font-size:.82rem}
+@media (min-width:700px){.abstract p{text-align:justify;hyphens:auto}}
+@media (max-width:760px){.clips,.clips.three{grid-template-columns:1fr}}
+@media (max-width:600px){
+body{font-size:16px}header{padding-top:26px}h1{font-size:1.75rem;margin-bottom:20px}
+.authors{font-size:1rem;gap:2px 14px}.affils{font-size:.84rem;gap:2px 12px}
+.btn{font-size:.9rem;padding:7px 14px 7px 12px}
+main section{margin-top:54px}h2{font-size:1.3rem}figcaption{font-size:.86rem}
+table{font-size:.7rem}th,td{padding:4px 3px}pre{font-size:12px;padding:46px 14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><span class="name">DriveJev</span>: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection</h1>
+<div class="authors"><span>Jingguang Li<sup>1</sup></span><span>Kailang Ma<sup>1</sup></span><span>Zuyi Guo<sup>1</sup></span><span>Yebo Wu<sup>2</sup></span><span>Kyunghwan Choi<sup>1</sup></span><span>Heye Huang<sup>1</sup></span></div>
+<div class="affils"><span><sup>1</sup>Korea Advanced Institute of Science and Technology</span><span><sup>2</sup>University of Macau</span></div>
+<div class="links">
+<span class="btn todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper <em>coming soon</em></span>
+<a class="btn" href="https://github.com/benmagnifico/DriveJev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Code</a>
+<a class="btn" href="https://huggingface.co/benmagnifico/DriveJev-4B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>Models</a>
+<a class="btn" href="#demos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Demos</a>
+<a class="btn" href="https://doi.org/10.5281/zenodo.23118991"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>DOI</a>
+</div>
+</header>
+<main>
+<section id="video"><h2>Video</h2><video controls preload="metadata" playsinline poster="assets/video/demos.jpg" style="display:block;width:100%;height:auto;border-radius:10px;background:#000"><source src="assets/video/demos.mp4" type="video/mp4"></video><figcaption style="text-align:center">8 closed-loop segments in CARLA (Bench2Drive, 2x speed), then 6 open-loop replays of nuPlan logs.</figcaption></section>
+<section id="demos">
+<h2>Demos</h2>
+<h3>Closed loop in CARLA (Bench2Drive)</h3><p class="sub">Every 0.25 s the driving module selects one meta-action offered by the low-level planner, which executes it. Segments come from Bench2Drive training routes, driven by the last checkpoint of the seed-43 training run (the released module is an earlier checkpoint); every route was completed with driving score 100 and no collision. 2x speed.</p><div class="clips"><figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c1_pedestrian.jpg"><source src="assets/closed_loop/c1_pedestrian.mp4" type="video/mp4"></video><figcaption>A pedestrian steps out between parked cars</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c2_parked_car_pulls_out.jpg"><source src="assets/closed_loop/c2_parked_car_pulls_out.mp4" type="video/mp4"></video><figcaption>A parked car pulls out in front</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c3_lead_car_brakes.jpg"><source src="assets/closed_loop/c3_lead_car_brakes.mp4" type="video/mp4"></video><figcaption>The car ahead brakes hard</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c4_pass_cyclists.jpg"><source src="assets/closed_loop/c4_pass_cyclists.mp4" type="video/mp4"></video><figcaption>Passing cyclists on a two-way road</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c5_oncoming_over_centre_line.jpg"><source src="assets/closed_loop/c5_oncoming_over_centre_line.mp4" type="video/mp4"></video><figcaption>Oncoming cars cross the centre line</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c6_green_light_right_turn.jpg"><source src="assets/closed_loop/c6_green_light_right_turn.mp4" type="video/mp4"></video><figcaption>Right turn at a green light</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c7_night_cyclist.jpg"><source src="assets/closed_loop/c7_night_cyclist.mp4" type="video/mp4"></video><figcaption>At night, a cyclist crosses after a turn</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/closed_loop/c8_car_cuts_in.jpg"><source src="assets/closed_loop/c8_car_cuts_in.mp4" type="video/mp4"></video><figcaption>A car cuts in from the right lane</figcaption></figure></div>
+<h3>Open-loop replay of nuPlan logs</h3>
+<p class="sub">Every 0.5 s the question-answering module reads four front-camera frames, the ego speed and the route command of a recorded NAVSIM navtest log and gives one probability per speed decision. The car follows the recorded drive.</p>
+<div class="clips"><figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-crosswalk-stop.jpg"><source src="assets/open_loop/navsim-crosswalk-stop.mp4" type="video/mp4"></video><figcaption>Stops before a crosswalk with waiting pedestrians</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-junction-start.jpg"><source src="assets/open_loop/navsim-junction-start.mp4" type="video/mp4"></video><figcaption>Waits at a junction, then speeds up</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-stop-sign-give-way.jpg"><source src="assets/open_loop/navsim-stop-sign-give-way.mp4" type="video/mp4"></video><figcaption>Stops at a stop sign and lets a van pass</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-signal-stop.jpg"><source src="assets/open_loop/navsim-signal-stop.mp4" type="video/mp4"></video><figcaption>Slows down and stops at a signalised junction</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-t-junction.jpg"><source src="assets/open_loop/navsim-t-junction.mp4" type="video/mp4"></video><figcaption>Stops at a T junction, then moves on</figcaption></figure>
+<figure class="clip"><video autoplay muted loop playsinline preload="metadata" poster="assets/open_loop/navsim-street-start.jpg"><source src="assets/open_loop/navsim-street-start.mp4" type="video/mp4"></video><figcaption>Starts from a standstill on a narrow street</figcaption></figure></div>
+</section>
+
+<section id="abstract">
+<h2>Abstract</h2>
+<div class="prose abstract"><p>Vision-language models (VLMs) bring common sense and scene understanding to autonomous driving. Most driving VLMs decide by generating text or trajectories token by token, which takes 0.6 to 10 s per decision while the vehicle keeps following its previous decision. Their outputs may also not be actions that the vehicle can execute at that moment, and they carry no reliable confidence, so the system cannot tell when to be cautious. We present DriveJev, a vision-language decision model that changes the driving decision from generating an answer to selecting among executable actions. Like a decision model, DriveJev answers with a probability for every option it is offered instead of generated text. It writes each decision as a multiple-choice question whose stem holds multi-camera images and the ego-vehicle state and whose options are the meta-actions that a low-level planner can execute at that moment. It adds low-rank adaptation and a decision head to a frozen driving VLM, scores all options in one forward pass, and uses conformal prediction to lower the speed command by one level when unsure. The low-level planner turns the selected meta-action into vehicle motion. On the Bench2Drive closed-loop benchmark, DriveJev decides in only 171.8 ms, and its estimated driving score is 75.12 with the corresponding 200 ms delay and the slow-down disabled. On real-image driving questions from VLADBench and WaymoQA, it is 1.49 and 4.40 points more accurate than Qwen-Drive-1.0. The decision head provides probabilities for executable options within a single forward pass.</p></div>
+<figure class="abstract-fig"><a href="assets/figures/fig1_motivation.png"><img src="assets/figures/fig1_motivation.png" width="2000" height="654" alt="Three ways a VLM can make a driving decision"></a>
+<figcaption><b>Three ways a VLM can make a driving decision.</b> (a) Generating the decision token by token. (b) A slow VLM guiding a fast policy. (c) DriveJev selecting one of the planner's options in one forward pass. Time bars show the computation of one decision, with dots for generated tokens in (a) and policy steps in (b).</figcaption></figure>
+</section>
+
+<section id="method">
+<h2>Method</h2>
+<div class="prose"><p>DriveJev reads the scene with a driving VLM, but instead of generating an answer it returns one probability for each option it is offered. The camera images, the ego state and all executable options form a prompt for a driving VLM backbone. A decision head reads hidden states of the backbone&#x27;s last layer at a few positions, scores each option and normalises the scores into probabilities. A decision rule selects the meta-action from these probabilities and a conformal set, and the low-level planner executes it and offers the options of the next step. The whole process takes one forward pass and involves no token generation.</p><p>A meta-action combines a direction command, such as following the lane, changing lanes, a small in-lane deviation or turning at a junction, with a speed command: accelerate, keep, decelerate or stop. The planner&#x27;s feasibility rule offers only the combinations that can be executed at that moment, 4 to 16 options in Bench2Drive, so every output of DriveJev can be executed directly. When the conformal set holds several options, the decision rule can lower the speed command by one level, turning uncertainty into a slower speed and never into a stop.</p></div>
+<figure class="method-fig"><a href="assets/figures/fig2_overview.png"><img src="assets/figures/fig2_overview.png" width="2000" height="854" alt="Structure of DriveJev and the flow of one decision"></a>
+<figcaption><b>Structure of DriveJev and the flow of one decision.</b></figcaption></figure>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+<figure class="result"><div class="tablewrap"><table>
+<thead><tr><th class="l"></th><th></th><th class="cmid" colspan="2">Synchronous</th><th class="cmid" colspan="3">Fixed delay (model latency)</th><th></th></tr>
+<tr><th class="l">Method</th><th>Time (ms)</th><th>DS</th><th>SR (%)</th><th>DS</th><th>SR (%)</th><th>Coll./km</th><th>ΔDS</th></tr></thead><tbody>
+<tr class="ours"><td class="l">DriveJev (ours)</td><td style="background:#a1d1f8"><b>171.8</b></td><td style="background:#b4daf9">85.42</td><td style="background:#acd6f9">68.18</td><td style="background:#a1d1f8"><b>75.12</b></td><td style="background:#a1d1f8"><b>51.82</b></td><td style="background:#a1d1f8"><b>2.71</b></td><td style="background:#a1d1f8"><b>−10.30</b></td></tr>
+<tr class=""><td class="l">Qwen-Drive-1.0</td><td style="background:#cfe7fb">609.5</td><td style="background:#e0f0fd">80.92</td><td style="background:#e0f0fd">59.70</td><td style="background:#d8ecfc">61.31</td><td style="background:#e0f0fd">37.27</td><td style="background:#c8e4fb">3.62</td><td style="background:#d6ebfc">−19.61</td></tr>
+<tr class="rule"><td class="l">AutoMoT</td><td style="background:#bddffa">436.8<sup>†</sup></td><td style="background:#a1d1f8"><b>87.34</b></td><td style="background:#a1d1f8"><b>70.00</b></td><td style="background:#b9ddfa">69.06</td><td style="background:#baddfa">45.91</td><td style="background:#b6dbfa">3.21</td><td style="background:#cae5fb">−17.65</td></tr>
+<tr class=""><td class="l">SimLingo</td><td style="background:#b0d8f9">318.2<sup>†</sup></td><td style="background:#b7dcfa">85.07</td><td style="background:#b2d9f9">67.27</td><td style="background:#acd6f9">72.30</td><td style="background:#add7f9">49.09</td><td style="background:#afd8f9">3.05</td><td style="background:#b1d9f9">−13.06</td></tr>
+<tr class=""><td class="l">DualDrive</td><td style="background:#d3e9fc">648.8<sup>†</sup></td><td style="background:#cee7fb">82.71</td><td style="background:#cbe5fb">63.18</td><td style="background:#b4daf9">70.41</td><td style="background:#b3daf9">47.73</td><td style="background:#b3daf9">3.14</td><td style="background:#a9d5f9">−11.63</td></tr>
+<tr class=""><td class="l">AutoVLA</td><td style="background:#ffffff">1,072</td><td style="background:#f4fafe">78.84</td><td style="background:#ecf6fe">57.73</td><td style="background:#ffffff">51.35</td><td style="background:#ffffff">30.00</td><td style="background:#ffffff">4.92</td><td style="background:#ffffff">−26.96</td></tr>
+<tr class=""><td class="l">ORION</td><td style="background:#c5e3fb">517.0<sup>†</sup></td><td style="background:#ffffff">77.74</td><td style="background:#ffffff">54.62</td><td style="background:#d6ebfc">61.83</td><td style="background:#dceefc">38.18</td><td style="background:#d3e9fc">3.88</td><td style="background:#c2e1fa">−16.09</td></tr>
+<tr class="rule muted"><td class="l">Expert (reference)</td><td></td><td>90.14</td><td>78.18</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<figcaption><b>Closed-loop performance under the 220-route Bench2Drive protocol.</b> For the five published methods, synchronous DS and SR come from their papers. Other driving outcomes are projections. Time is the median model latency on one RTX 5090 (<sup>†</sup>estimate). ΔDS is relative to the synchronous estimate. The slow-down is disabled.</figcaption></figure>
+<figure class="result"><div class="tablewrap"><table>
+<thead><tr><th class="l"></th><th class="cmid" colspan="2">VLADBench</th><th class="cmid" colspan="2">WaymoQA</th><th class="cmid">NAVSIM</th></tr>
+<tr><th class="l">Method</th><th>Total</th><th>SC</th><th>Image</th><th>Safety</th><th>HO</th></tr></thead><tbody>
+<tr class="ours"><td class="l">DriveJev (ours)</td><td style="background:#a1d1f8"><b>67.54</b></td><td style="background:#a1d1f8"><b>65.29</b></td><td style="background:#a1d1f8"><b>79.74</b></td><td style="background:#a1d1f8"><b>78.28</b></td><td style="background:#a1d1f8"><b>89.37</b></td></tr>
+<tr class=""><td class="l">QD-Gen</td><td style="background:#c4e2fb">66.05</td><td style="background:#bfe0fa">63.46</td><td style="background:#c4e2fb">75.34</td><td style="background:#d3e9fc">70.66</td><td style="background:#eaf5fd">65.47</td></tr>
+<tr class=""><td class="l">QD-Opt</td><td style="background:#a8d4f9">67.24</td><td style="background:#abd6f9">64.69</td><td style="background:#c5e2fb">75.27</td><td style="background:#cbe6fb">71.83</td><td style="background:#cfe7fb">74.47</td></tr>
+<tr class=""><td class="l">Head only</td><td style="background:#f1f8fe">64.11</td><td style="background:#fefeff">59.57</td><td style="background:#e0f0fd">71.77</td><td style="background:#cde6fb">71.58</td><td style="background:#b9ddfa">81.47<sup>†</sup></td></tr>
+<tr class=""><td class="l">Qwen3.5-4B</td><td style="background:#ffffff">63.53</td><td style="background:#ffffff">59.50</td><td style="background:#ffffff">67.93<sup>†</sup></td><td style="background:#ffffff">63.84<sup>†</sup></td><td style="background:#ffffff">58.70<sup>†</sup></td></tr>
+</tbody></table></div>
+<figcaption><b>Accuracy (%) on driving questions with real camera images.</b> SC denotes single-choice questions and HO the NAVSIM held-out set. QD-Gen generates answers and QD-Opt scores options with Qwen-Drive-1.0. Head only trains the decision head without LoRA. <sup>†</sup>Estimate. A control model trained without questions from the WaymoQA training split reaches 73.27% on WaymoQA.</figcaption></figure>
+<div class="prose result"><p><b>Where the time goes.</b> Of the 171.8 ms of one decision on an exclusive RTX 5090, CPU preprocessing takes 23.1 ms, the copy to the GPU about 2.9 ms, vision encoding 36.6 ms and the forward pass of the language layers 108.8 ms, while the decision head takes only 0.5 ms. <b>Calibration.</b> Without temperature scaling, the ECE of the question-answering module is 0.057 on VLADBench and 0.021 on WaymoQA.</p></div>
+</section>
+
+<section id="bibtex">
+<h2>BibTeX</h2>
+<div class="bib"><button class="copy" type="button">Copy</button><pre id="bib"></pre></div>
+<p class="note">The BibTeX entry will appear here when the paper is public.</p>
+</section>
+</main>
+<footer>DriveJev · code under the MIT license · page style adapted from the SuperGlance project page</footer>
+</div>
+<script>
+document.querySelector('.copy').addEventListener('click', function () {
+  var b = this, t = document.getElementById('bib').textContent;
+  if (!t.trim()) return;
+  function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done); return; }
+  var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+  document.execCommand('copy'); a.remove(); done();
+});
+</script>
+</body>
+</html>

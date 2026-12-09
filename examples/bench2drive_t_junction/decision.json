@@ -1,0 +1,57 @@
+{
+ "description": "One Bench2Drive decision step (CARLA Town05, T junction, ego stopped at a red light). Camera frames are JPEG quality 20, 1600x900, as recorded.",
+ "images": {
+  "cam_front_prev": "cam_front_prev.jpg",
+  "cam_front": "cam_front.jpg",
+  "cam_front_left": "cam_front_left.jpg",
+  "cam_front_right": "cam_front_right.jpg"
+ },
+ "ego": {
+  "speed_mps": 0.000710792152461144,
+  "accel_imu_mps2": [
+   0.06367325037717819,
+   -0.01668473891913891,
+   9.801395416259766
+  ]
+ },
+ "nav": {
+  "command_near": "LANEFOLLOW",
+  "target_near_ego_m": [
+   4.7006,
+   -0.0319
+  ],
+  "command_far": "STRAIGHT",
+  "target_far_ego_m": [
+   12.9522,
+   -0.1231
+  ]
+ },
+ "recent_actions": {
+  "t_minus_0_5s": {
+   "direction": "FOLLOW_LANE",
+   "speed": "DECELERATE"
+  },
+  "t_minus_1_0s": {
+   "direction": "FOLLOW_LANE",
+   "speed": "DECELERATE"
+  }
+ },
+ "options": [
+  "FOLLOW_LANE+KEEP",
+  "FOLLOW_LANE+ACCELERATE",
+  "FOLLOW_LANE+DECELERATE",
+  "FOLLOW_LANE+STOP",
+  "CHANGE_LANE_LEFT+KEEP",
+  "CHANGE_LANE_LEFT+ACCELERATE",
+  "CHANGE_LANE_LEFT+DECELERATE",
+  "CHANGE_LANE_LEFT+STOP",
+  "CHANGE_LANE_RIGHT+KEEP",
+  "CHANGE_LANE_RIGHT+ACCELERATE",
+  "CHANGE_LANE_RIGHT+DECELERATE",
+  "CHANGE_LANE_RIGHT+STOP",
+  "DEVIATE_RIGHT+KEEP",
+  "DEVIATE_RIGHT+ACCELERATE",
+  "DEVIATE_RIGHT+DECELERATE",
+  "DEVIATE_RIGHT+STOP"
+ ]
+}

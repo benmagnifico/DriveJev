@@ -222,8 +222,8 @@ runs/
 checkpoints/
 /package.json
 /package-lock.json
-demo/runtime/
+jevpilot/demo/runtime/
 *.pt
 *.safetensors
 node_modules/
-!demo/vendor/lucide/dist/
+!jevpilot/demo/vendor/lucide/dist/

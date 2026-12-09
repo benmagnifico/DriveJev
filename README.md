@@ -1,230 +1,203 @@
-<h1 align="center">DriveJev</h1>
+<div align="center">
 
-<h3 align="center">An open-source, efficient System I decision model for autonomous driving</h3>
+# DriveJev: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection
 
-<p align="center">
-  <a href="https://huggingface.co/benmagnifico/DriveJev-4B">Model</a> &nbsp;|&nbsp;
-  <a href="#live-demo">Live demo</a> &nbsp;|&nbsp;
-  <a href="docs/evaluation.md">Evaluation</a>
-</p>
+[![Paper](https://img.shields.io/badge/Paper-coming%20soon-lightgrey)](#citation)
+[![Project Page](https://img.shields.io/badge/Project-Page-4B44C6)](https://benmagnifico.github.io/DriveJev/)
+[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-DriveJev--4B-E8453C)](https://huggingface.co/benmagnifico/DriveJev-4B)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23118991.svg)](https://doi.org/10.5281/zenodo.23118991)
+[![License](https://img.shields.io/badge/License-MIT-1E2235)](LICENSE)
 
-<p align="center">
-  <a href="https://doi.org/10.5281/zenodo.23118991"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.23118991.svg" alt="DOI 10.5281/zenodo.23118991"></a>
-</p>
+Jingguang Li<sup>1</sup>, Kailang Ma<sup>1</sup>, Zuyi Guo<sup>1</sup>, Yebo Wu<sup>2</sup>, Kyunghwan Choi<sup>1</sup>, Heye Huang<sup>1</sup>
 
+<sup>1</sup>Korea Advanced Institute of Science and Technology &nbsp;&nbsp; <sup>2</sup>University of Macau
 
-<table>
-  <tr>
-    <td width="33%"><a href="assets/demo/drivejev-oncoming.mp4"><img src="assets/demo/drivejev-oncoming.gif" width="100%" alt="DriveJev holding at the line on green while an oncoming car turns left across its path"></a></td>
-    <td width="33%"><a href="assets/demo/drivejev-4way-stop.mp4"><img src="assets/demo/drivejev-4way-stop.gif" width="100%" alt="DriveJev waiting at a 4-way stop while three cars take their turn"></a></td>
-    <td width="33%"><a href="assets/demo/drivejev-green-runner.mp4"><img src="assets/demo/drivejev-green-runner.gif" width="100%" alt="DriveJev braking at the line for a car that runs its red just after the ego's green"></a></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="assets/demo/drivejev-hidden-pedestrian.mp4"><img src="assets/demo/drivejev-hidden-pedestrian.gif" width="100%" alt="DriveJev yielding to a pedestrian stepping out from behind a parked car"></a></td>
-    <td width="33%"><a href="assets/demo/drivejev-turn-pedestrians.mp4"><img src="assets/demo/drivejev-turn-pedestrians.gif" width="100%" alt="DriveJev stopping mid-turn for two pedestrians on the exit crosswalk"></a></td>
-    <td width="33%"><a href="assets/demo/drivejev-cut-in.mp4"><img src="assets/demo/drivejev-cut-in.gif" width="100%" alt="DriveJev yielding to cars that cut in on the interstate"></a></td>
-  </tr>
-</table>
-
-<p align="center"><sub>DriveJev 1.0 at the wheel in JevPilot with full traffic. Top: an oncoming car turning left across our path, a 4-way stop shared with three cars, a red-light runner just after our green. Bottom: a pedestrian stepping out from behind a parked car, pedestrians at the exit of a left turn, three cut-ins on the interstate. Every drive reached its destination with no collision and no violation. Click a clip for the 720p video.</sub></p>
-
-<p align="center">
-  <img src="assets/figures/decisions.png" alt="Three DriveJev 1.0 decisions: front camera with tele inset and the probability of every offered behaviour" width="100%"><br>
-  <sub>Three test situations: the front camera with the tele view (inset) and the probability DriveJev 1.0 gives each offered behaviour.</sub>
-</p>
+</div>
 
 > [!IMPORTANT]
 > **News**
-> - **[2026/10]** **DriveJev 1.0** is open source: the code, the model on Hugging Face ([`benmagnifico/DriveJev-4B`](https://huggingface.co/benmagnifico/DriveJev-4B)), the JevPilot closed-loop harness and a live demo. On held-out closed-loop tests it drives 28 of 35 interaction episodes and 25 of 28 base episodes cleanly, meets 241 of 242 scripted hazards without contact and makes a decision in 111 ms on one GPU.
+> - **2026-12.** DriveJev 1.0 updated to the paper version (paper coming soon): the Bench2Drive driving module (three training seeds) and the question-answering module on [Hugging Face](https://huggingface.co/benmagnifico/DriveJev-4B), with inference code, evaluation code for VLADBench, WaymoQA and the NAVSIM held-out set, and closed-loop and open-loop demos.
+> - **2026-10.** DriveJev 1.0 JevPilot driving module released. Its code, simulator and demo now live in [`jevpilot/`](jevpilot/).
 
 ## Introduction
 
-DriveJev is a System I driving model: like a fast, intuitive human driver, it does not write out its reasoning or plan a trajectory. At every decision it looks at three camera frames and a short description of the situation, scores the behaviours the car can carry out at that instant (*cruise*, *stop at the line*, *hold*, *start*, *turn*, *yield*, *brake*) and returns a probability for each, all in one forward pass. A local executor turns the chosen behaviour into steering and speed. DriveJev drives closed loop in the [JevPilot](https://github.com/standardagents/jevpilot) town, city and interstate with traffic, pedestrians, traffic lights, stop signs and scripted multi-agent interactions.
+Vision-language models (VLMs) bring common sense and scene understanding to autonomous driving. Most driving VLMs decide by generating text or trajectories token by token, which takes 0.6 to 10 s per decision while the vehicle keeps following its previous decision. Their outputs may also not be actions that the vehicle can execute at that moment, and they carry no reliable confidence.
 
-Our contributions:
-
-- **Driving ability.** DriveJev follows the traffic rules and drives steadily on city streets, small-town roads and the interstate, through junctions with traffic lights and with stop signs, among other cars and pedestrians. On held-out test drives it reaches the destination with no collision and no violation in 28 of 35 interaction episodes and 25 of 28 base episodes, and meets 241 of 242 scripted hazards (oncoming platoons, red-light runners, hidden pedestrians, cut-ins, 4-way-stop contention) without contact. In the same worlds, JevPilot's own autopilot, which asks the cloud Jev model to pick one of many sampled steering paths, does not hold a straight line in complex traffic.
-- **Inference speed.** A decision is a single forward pass with no text or trajectory decoding. DriveJev decides in 111 ms (9 Hz) on one RTX 5090, while the Qwen-Drive-1.0 model it builds on runs at 1.2 to 1.7 Hz as a trajectory planner on the same GPU, and the cloud Jev API answers at about 4 to 5 Hz.
-- **Extensibility.** Code, weights, simulator harness and demo are open and run locally on one GPU. DriveJev can be inspected, retrained and fine-tuned on new scenarios, which gives it room to grow towards complex and high-risk situations that a closed cloud model cannot be adapted to.
+**DriveJev** is a vision-language decision model that changes the driving decision from generating an answer to selecting among executable actions. It writes each decision as a multiple-choice question whose stem holds multi-camera images and the ego-vehicle state and whose options are the meta-actions that a low-level planner can execute at that moment. It adds low-rank adaptation (LoRA) and a decision head to a frozen driving VLM, scores all options in one forward pass, and uses conformal prediction to lower the speed command by one level when unsure. The low-level planner turns the selected meta-action into vehicle motion.
 
 <p align="center">
-  <img src="assets/figures/overview.png" alt="DriveJev overview: inputs, vision-language model, decision head, semantic executor and the JevPilot closed loop" width="100%">
+  <img src="assets/figures/fig1_motivation.png" width="100%" alt="Three ways a VLM can make a driving decision">
 </p>
+<p align="center"><em>Three ways a VLM can make a driving decision. (a) Generating the decision token by token. (b) A slow VLM guiding a fast policy. (c) DriveJev selecting one of the planner's options in one forward pass.</em></p>
+
+## Method
+
+<p align="center">
+  <img src="assets/figures/fig2_overview.png" width="100%" alt="Structure of DriveJev and the flow of one decision">
+</p>
+<p align="center"><em>Structure of DriveJev and the flow of one decision.</em></p>
+
+- **One forward pass per decision.** The decision head reads the hidden states of the decision token, the state and every option, and returns one probability per offered option. On Bench2Drive, DriveJev decides in 171.8 ms on one RTX 5090, of which the head takes 0.5 ms.
+- **Every output is executable.** The options come from the feasibility rule of the low-level planner (8 direction commands and 4 speed commands, 4 to 16 options per step), so the selected meta-action can always be carried out.
+- **Calibrated probabilities.** Without temperature scaling, the question-answering module has an ECE of 0.057 on VLADBench and 0.021 on WaymoQA.
+- **Uncertainty becomes caution.** A conformal prediction set lowers the speed command by one level when it holds several options.
+- **Modular.** The same frozen backbone carries different LoRA adapters and decision heads, one for driving and one for driving questions, and deployment switches between them by changing the adapter.
+
+## Demos
+
+### Closed loop in CARLA (Bench2Drive)
+
+Every 0.25 s the driving module selects one meta-action offered by the low-level planner, which executes it. Clips come from Bench2Drive training routes, driven by the last checkpoint of the seed-43 run (the released module is an earlier one); each route was completed with driving score 100 and no collision. 2x speed.
+
+| A pedestrian steps out between parked cars | A parked car pulls out in front |
+|:---:|:---:|
+| <img src="assets/demo/b2d-pedestrian.gif" width="100%"> | <img src="assets/demo/b2d-parked-car-pulls-out.gif" width="100%"> |
+| **The car ahead brakes hard** | **Passing cyclists on a two-way road** |
+| <img src="assets/demo/b2d-lead-car-brakes.gif" width="100%"> | <img src="assets/demo/b2d-pass-cyclists.gif" width="100%"> |
+| **Oncoming cars cross the centre line** | **Right turn at a green light** |
+| <img src="assets/demo/b2d-oncoming-over-centre-line.gif" width="100%"> | <img src="assets/demo/b2d-green-light-right-turn.gif" width="100%"> |
+| **At night, a cyclist crosses after a turn** | **A car cuts in from the right lane** |
+| <img src="assets/demo/b2d-night-cyclist.gif" width="100%"> | <img src="assets/demo/b2d-car-cuts-in.gif" width="100%"> |
+
+### Open-loop replay of nuPlan logs
+
+Every 0.5 s the question-answering module reads four front-camera frames, the ego speed and the route command of a recorded NAVSIM navtest log and gives one probability per speed decision. The car follows the recorded drive. Reproduce with [`demo/replay_navsim.py`](demo/replay_navsim.py).
+
+| Stops before a crosswalk with waiting pedestrians | Waits at a junction, then speeds up | Stops at a stop sign and lets a van pass |
+|:---:|:---:|:---:|
+| <img src="assets/demo/navsim-crosswalk-stop.gif" width="100%"> | <img src="assets/demo/navsim-junction-start.gif" width="100%"> | <img src="assets/demo/navsim-stop-sign-give-way.gif" width="100%"> |
+| **Slows down and stops at a signalised junction** | **Stops at a T junction, then moves on** | **Starts from a standstill on a narrow street** |
+| <img src="assets/demo/navsim-signal-stop.gif" width="100%"> | <img src="assets/demo/navsim-t-junction.gif" width="100%"> | <img src="assets/demo/navsim-street-start.gif" width="100%"> |
+
+All demos are also in one video on the [project page](https://benmagnifico.github.io/DriveJev/#video).
 
 ## Results
 
-<p align="center">
-  <img src="assets/figures/results.png" alt="DriveJev 1.0 results: closed-loop success, hazards met without contact and decision speed" width="100%">
-</p>
+### Closed loop: Bench2Drive (220 test routes)
 
-| Test suite | Policy | Success ↑ | Collisions ↓ | Violations ↓ | Route completed ↑ |
-|---|---|---|---|---|---|
-| Interaction (35 episodes) | Privileged teacher (upper bound) | 97% <sub>[91, 100]</sub> (34/35) | 0 | 0 | 99% |
-| | **DriveJev 1.0** | **80% <sub>[66, 91]</sub> (28/35)** | **1** | **4** | **97%** |
-| Base (28 episodes) | Privileged teacher (upper bound) | 96% <sub>[89, 100]</sub> (27/28) | 0 | 0 | 99% |
-| | **DriveJev 1.0** | **89% <sub>[79, 100]</sub> (25/28)** | **0** | **2** | **100%** |
+For the five published methods, synchronous DS and SR come from their papers; other driving outcomes are projections. Time is the median model latency on one RTX 5090 († estimate). Lat. denotes fixed delay based on model latency, and ΔDS is relative to the synchronous estimate.
 
-Closed-loop drives on seeds never used for training or model selection: the world waits for each 4 Hz decision, AEB is off, and success means reaching the destination with no collision and no violation (red light, amber that could still be stopped for, unserved stop sign). The interaction suite has town and city random routes with all nine hazard and interaction kinds, back-to-back `storm` episodes and interstate drives with cut-ins; the base suite has random routes, the three base hazards and the interstate. Brackets are 95 % bootstrap intervals.
+| Method | Time (ms) | Sync. DS | Sync. SR (%) | Lat. DS | Lat. SR (%) | Coll./km | ΔDS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **DriveJev (ours)** | **171.8** | 85.42 | 68.18 | **75.12** | **51.82** | **2.71** | **−10.30** |
+| Qwen-Drive-1.0 | 609.5 | 80.92 | 59.70 | 61.31 | 37.27 | 3.62 | −19.61 |
+| AutoMoT | 436.8† | **87.34** | **70.00** | 69.06 | 45.91 | 3.21 | −17.65 |
+| SimLingo | 318.2† | 85.07 | 67.27 | 72.30 | 49.09 | 3.05 | −13.06 |
+| DualDrive | 648.8† | 82.71 | 63.18 | 70.41 | 47.73 | 3.14 | −11.63 |
+| AutoVLA | 1,072 | 78.84 | 57.73 | 51.35 | 30.00 | 4.92 | −26.96 |
+| ORION | 517.0† | 77.74 | 54.62 | 61.83 | 38.18 | 3.88 | −16.09 |
+| Expert (reference) | | 90.14 | 78.18 | | | | |
 
-- **Cameras in, rules out.** The privileged teacher reads signal states and right of way from the simulator and rolls the world forward for every behaviour. DriveJev gets none of that: it reads the light from the camera and the situation from a perception summary, and still completes 28 of 35 interaction drives and 25 of 28 base drives. In the tele camera a traffic light 50 m away covers about five pixels instead of one, which is what lets the car stop from city speed.
-- **Safe in multi-agent interactions.** None of the 16 oncoming platoons and left-turners, 25 pedestrians hidden behind parked cars, 24 cut-ins, 6 late red-light runners, 9 four-way-stop contentions or 92 jaywalkers ends in contact. Each of these needs a real decision (wait for a gap, yield, go) rather than a reflex.
-- **Fast enough for the loop.** The model needs 111 ms per decision. In real-time runs, where the world never waits, 3.9 of the 4 decisions requested per second are applied, with a median round trip of 137 ms.
+### Driving questions with real camera images
 
-Per-family results, per-hazard tables, metric definitions and protocols are in [docs/evaluation.md](docs/evaluation.md).
+Accuracy (%). SC denotes single-choice questions and HO the NAVSIM held-out set. QD-Gen generates answers and QD-Opt scores options with Qwen-Drive-1.0.
 
-## Model
+| Method | VLADBench Total | VLADBench SC | WaymoQA Image | WaymoQA Safety | NAVSIM HO |
+|---|---:|---:|---:|---:|---:|
+| **DriveJev (ours)** | **67.54** | **65.29** | **79.74** | **78.28** | **89.37** |
+| QD-Gen | 66.05 | 63.46 | 75.34 | 70.66 | 65.47 |
+| QD-Opt | 67.24 | 64.69 | 75.27 | 71.83 | 74.47 |
 
-The weights are one self-contained folder on Hugging Face, [`benmagnifico/DriveJev-4B`](https://huggingface.co/benmagnifico/DriveJev-4B) (tag `v1.0`):
+A control model trained without questions from the WaymoQA training split reaches 73.27% on WaymoQA. See the paper for intervals, ablations and the conformal slow-down.
 
-```
-DriveJev-4B/
-├── drivejev_config.json   prompt, camera and behaviour contract, decision-head configuration
-├── head.safetensors       decision head (4.2 M parameters, FP32)
-└── backbone/              vision-language backbone: config, tokenizer, weights, NOTICE and Apache-2.0 LICENSE
-```
+## Quickstart
 
-What makes DriveJev work:
-
-- **One decision, one forward pass.** The prompt holds two wide front frames 0.5 s apart (motion), one tele frame with a 15° field of view (traffic lights and pedestrians 40 to 90 m ahead), the state as JSON and the offered behaviours, and ends in a `Decision:` token. About 1,000 tokens, encoded once; nothing is decoded.
-- **Pointer decision head.** The head reads three kinds of hidden states: the `Decision:` token, the end of the state block and the last token of every behaviour. It scores each behaviour by the dot product of `q(decision, state)` and `k(behaviour)` and normalises over whatever 2 to 8 behaviours are offered, so one head serves every situation.
-- **A prompt that cannot cheat.** The compiler accepts only whitelisted state fields (ego, navigation, current behaviour, perception summary) and rejects anything else, so signal colours, traffic rules and other agents' plans never reach the model. Behaviour IDs never appear in the text and the behaviours are put in a canonical order.
-- **Observable teacher.** Labels come from a privileged policy that reads the traffic rules and rolls the world forward for every behaviour, using only the road users the student's perception has seen and a 0.6 s gap margin in front of moving vehicles, so every label can be explained from the model's inputs.
-- **Closed-loop training data.** Teacher drives with small perturbations, then rounds in which DriveJev drives and the teacher relabels every state it visits (DAgger), so the model learns to recover from its own mistakes; decisions changed by an interaction conflict are up-weighted. 119 k labels in total.
-- **Semantic executor.** Lane keeping along the route, a stop-line profile, adaptive cruise behind the perceived lead vehicle, a yield point in front of a predicted conflict and an optional collision-mitigation brake.
-
-Details: [docs/model.md](docs/model.md) (prompt, encoder, head, training) and [docs/simulator.md](docs/simulator.md) (executor, observation, teacher).
-
-## Install
-
-A GPU with 16 GB or more is recommended (inference uses about 11 GB). Tested with Python 3.10, CUDA 12.8, Node.js 22 and one RTX 5090.
+### Install
 
 ```bash
-# 1. Code, with the JevPilot driving world as a git submodule
-git clone --recursive https://github.com/benmagnifico/DriveJev.git && cd DriveJev
-# cloned without --recursive?  git submodule update --init
-
-# 2. JevPilot (Node.js 22 or newer)
-cd third_party/jevpilot
-npm ci                  # three.js, icons and JevPilot's own dev tools
-                        # (DriveJev itself only needs three.js: npm ci --omit=dev is enough)
-npm run dev             # optional: JevPilot on its own at http://localhost:5173 (WASD to drive, Space to brake)
-cd ../..
-
-# 3. Python environment
+git clone https://github.com/benmagnifico/DriveJev.git
+cd DriveJev
 conda create -n drivejev python=3.10 -y && conda activate drivejev
 pip install -r requirements.txt
-npm install playwright && npx playwright install chromium     # headless Chrome for closed-loop runs
-
-# 4. Model weights from Hugging Face
-hf download benmagnifico/DriveJev-4B --local-dir checkpoints/DriveJev-4B
+pip install -e .
 ```
 
-Every command below also accepts the repo id `benmagnifico/DriveJev-4B` in place of the local folder; the weights are then downloaded on first use.
+Verified with Python 3.10, CUDA 12.8, PyTorch 2.8 and Transformers 5.14 on one RTX 5090. The backbone needs about 9 GB of GPU memory in BF16.
 
-**Note:** the linear-attention kernels compile with Triton on first use; if Triton cannot find `ptxas`, point `TRITON_PTXAS_PATH` at the one from your CUDA toolkit.
+### Weights
 
-## Quick start
+The [Hugging Face repository](https://huggingface.co/benmagnifico/DriveJev-4B) holds the unmodified Qwen-Drive-1.0-4B backbone and the decision modules. `from_pretrained` downloads only the modules you ask for.
 
-`examples/observations/` bundles six real decisions recorded in JevPilot: a red light 68 m ahead at 14 m/s (visible only in the tele view), a served stop sign with a clear junction, a pedestrian stepping out 31 m ahead, a left turn on green into an oncoming platoon, a pedestrian stepping out from behind a parked car, and a fresh green with a cross car running its red. Each has its two wide frames, tele frame, state and offered behaviours.
+| Module | Name | Task | Files |
+|---|---|---|---|
+| Bench2Drive driving module | `driving` (= `driving-seed42`), `driving-seed43`, `driving-seed44` | meta-action selection in CARLA | LoRA r16 + decision head |
+| Question-answering module | `qa` | multiple-choice driving questions | LoRA r16 + decision head |
+| JevPilot driving module | `jevpilot` | JevPilot browser world, used by [`jevpilot/`](jevpilot/) | decision head |
+
+### Run one decision
 
 ```bash
-python examples/predict.py --model checkpoints/DriveJev-4B
+python examples/quickstart.py
 ```
 
 ```python
-from drivejev import DrivingPolicy
+from drivejev import DriveJev, slow_down
 
-policy = DrivingPolicy.from_pretrained("checkpoints/DriveJev-4B", device="cuda:0")
-record = {
-    "student_obs": {...},                     # ego / nav / maneuver / recent_actions / traffic (docs/simulator.md)
-    "candidates": [{"candidate_id": "stop_at_line", "action_type": "stop_at_line", "target_id": "j2-1",
-                    "speed_profile": "line_stop", "description": "Approach and stop ..."}, ...],
-    "images": [{"camera": "front", "relative_time": -0.5, "path": "front_t-0.5.png"},
-               {"camera": "front", "relative_time": 0, "path": "front_t0.png"},
-               {"camera": "front_tele", "relative_time": 0, "path": "tele_t0.png"}],
-}
-out = policy.predict(record)
-print(out["candidate_id"], out["probabilities"])   # chosen behaviour + a probability for every offered one
+model = DriveJev.from_pretrained("benmagnifico/DriveJev-4B", modules=["driving", "qa"])
+
+# Driving module: four camera frames, the ego state and the options offered by the planner.
+out = model.decide(images={"cam_front_prev": "front_t-0.5s.jpg", "cam_front": "front.jpg",
+                           "cam_front_left": "front_left.jpg", "cam_front_right": "front_right.jpg"},
+                   ego={"speed_mps": 4.2, "accel_imu_mps2": [0.1, 0.0, 9.8]},
+                   nav={"command_near": "LANEFOLLOW", "target_near_ego_m": [12.0, 0.1],
+                        "command_far": "LEFT", "target_far_ego_m": [35.0, -6.0]},
+                   recent_actions={"t_minus_0_5s": "FOLLOW_LANE+KEEP", "t_minus_1_0s": "FOLLOW_LANE+KEEP"},
+                   options=["FOLLOW_LANE+KEEP", "FOLLOW_LANE+ACCELERATE", "FOLLOW_LANE+DECELERATE", "FOLLOW_LANE+STOP"])
+action, lowered = slow_down(out["options"], out["probabilities"], model.conformal_q_hat(), speed_mps=4.2)
+
+# Question-answering module: images, a question and its options.
+ans = model.answer(images=[{"image": "front.jpg", "camera": "FRONT", "t_offset_s": 0.0}],
+                   question="What should the ego vehicle do next?",
+                   options=["Keep a steady speed", "Brake smoothly to a full stop", "Speed up"])
+print(ans["letter"], ans["probabilities"])
 ```
 
-The HTTP service used by the simulator and the demo takes the same record with base64 PNGs:
-
-```bash
-python serve/serve.py --model checkpoints/DriveJev-4B --port 9031
-# POST /predict {"student_obs": ..., "candidates": [...], "images": [{"camera": "front", "relative_time": -0.5, "png_base64": "..."}, ...]}
-```
+`DriveJev.from_pretrained(..., modules=["driving"], merge=True)` adds the LoRA update into the backbone weights for a single module, which is how the 171.8 ms latency is measured. Without merging, several modules share one backbone and switch by adapter.
 
 ## Evaluation
 
-Closed-loop episodes run in headless Chrome: JevPilot physics at 20 Hz, cameras and decisions at 4 Hz.
+[`eval/`](eval/) holds the evaluation code for VLADBench (single-choice questions answered by DriveJev, other formats by Qwen-Drive-1.0 generation), the WaymoQA image split and the NAVSIM held-out set; see [`eval/README.md`](eval/README.md). The Bench2Drive closed-loop evaluation code will be released later.
+
+## Open-loop demo
 
 ```bash
-python serve/serve.py --model checkpoints/DriveJev-4B --port 9031 &
-# interaction benchmark
-node simulator/run.mjs --jobs eval/suites/interaction_test.json --out runs/itest --workers 4 --model-url http://127.0.0.1:9031/predict
-node simulator/run.mjs --jobs eval/suites/interaction_test.json --out runs/itest-teacher --set policy=teacher   # upper bound, no GPU
-# base suite
-node simulator/run.mjs --jobs eval/suites/test.json --out runs/test --workers 4
-# real time (one worker, so that latency is not shared with other episodes)
-node simulator/run.mjs --jobs eval/suites/interaction_test.json --out runs/itest-rtc --workers 1 --set realtime=true
-python eval/summarize.py runs/itest runs/itest-teacher
+# NAVSIM / OpenScene test logs (navsim_logs/test and sensor_blobs/test)
+python demo/replay_navsim.py --navsim-root /path/to/navsim/dataset --split test \
+    --log 2021.05.25.14.24.08_veh-25_03764_04034 --start 19 --steps 21 --out runs/replay/crosswalk.jsonl
+python demo/render_replay.py runs/replay/crosswalk.jsonl --out runs/replay/crosswalk.mp4 --gif runs/replay/crosswalk.gif
 ```
-
-`--set aeb=true` turns on the collision-mitigation brake. `PLAYWRIGHT_MODULE` / `CHROME_PATH` point the runner at a specific Playwright build or Chrome binary; the reported results were produced with Google Chrome and GPU rendering (`CHROME_PATH=/usr/bin/google-chrome`). Metric definitions are in [docs/evaluation.md](docs/evaluation.md) and the suites in [docs/scenarios.md](docs/scenarios.md).
-
-## Live demo
-
-<p align="center"><img src="demo/screenshots/drivejev-oncoming.jpg" alt="DriveJev 1.0 waiting for an oncoming car during a left turn in the JevPilot city demo" width="85%"><br><sub>Skyline City: DriveJev 1.0 turns left as the light goes amber, waits inside the junction for an oncoming car with right of way and chooses <i>hold</i> (97 %). The panel shows the model input (wide t, wide t-0.5 s, tele t), the state it read and the probability of every offered behaviour.</sub></p>
-
-```bash
-DRIVEJEV_MODEL=checkpoints/DriveJev-4B bash demo/start.sh      # model service :9031 + web app :9030
-```
-
-Open <http://127.0.0.1:9030> and press **J** to engage. The left panel shows what the model saw (both wide frames and the tele view), the state it read, every offered behaviour with its probability, whether the executor applied the answer, and a 20 s timeline. URL parameters select the world (`world=town|city|highway`), the seed, the scripted hazard and interaction scenarios (`hazards=1`, `hazards=storm`, or a list such as `hazards=oncoming,occluded_ped`) and AEB (`aeb=off`); the privileged teacher and the cloud Jev can be selected as other pilots for comparison. Details: [demo/README.md](demo/README.md).
-
-## Documentation
-
-| Doc | Contents |
-| --- | --- |
-| [docs/model.md](docs/model.md) | prompt, encoder, decision head, training |
-| [docs/simulator.md](docs/simulator.md) | clock, cameras, behaviours, executor rules, perception and the student observation, the teacher |
-| [docs/scenarios.md](docs/scenarios.md) | worlds, random routes, hazard and interaction scenarios, test suites |
-| [docs/evaluation.md](docs/evaluation.md) | metrics, protocols, full result tables |
-| [demo/README.md](demo/README.md) | the interactive JevPilot demo |
 
 ## Repository layout
 
 ```
-DriveJev/
-├── drivejev/           # prompt compiler, image patching, decision heads, backbone loader, DrivingPolicy
-├── serve/serve.py      # HTTP model service (POST /predict)
-├── simulator/          # JevPilot adapter: world, hazards and interactions, executor and perception, teacher, harness, runner
-├── demo/               # interactive JevPilot demo with the decision panel
-├── eval/               # test suites and the summarizer
-├── examples/           # bundled observations for the quick start
-├── tools/export_hf.py  # packages a model folder for the Hugging Face Hub
-├── third_party/        # JevPilot (git submodule)
-├── assets/  docs/
+drivejev/      inference package: prompts, decision head, modules, conformal slow-down
+eval/          VLADBench, WaymoQA and NAVSIM held-out evaluation
+demo/          open-loop replay and rendering
+examples/      quickstart and one bundled Bench2Drive decision
+assets/        figures and demo clips
+docs/          project page
+jevpilot/      JevPilot driving module: simulator, evaluation suites and live demo (earlier release)
+```
+
+## Citation
+
+The paper is not yet public; its BibTeX entry will appear here. To cite the software:
+
+```bibtex
+@software{li2026drivejev,
+  author    = {Li, Jingguang and Ma, Kailang and Guo, Zuyi and Wu, Yebo and Choi, Kyunghwan and Huang, Heye},
+  title     = {{DriveJev}: A Calibrated Vision-Language Decision Model for Real-Time Driving Behaviour Selection},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23118991},
+  url       = {https://github.com/benmagnifico/DriveJev}
+}
 ```
 
 ## Acknowledgements
 
-DriveJev builds on [Qwen-Drive-1.0](https://huggingface.co/Qwen/Qwen-Drive-1.0-4B) (the vision-language backbone and its image processing), [JevPilot](https://github.com/standardagents/jevpilot) (the driving world, physics, traffic and rules), and the decision-model idea of TypeSafe's Jev and its open reconstruction [Kev](https://github.com/jaredpalmer/kev).
-
-## Citation
-
-If you find DriveJev helpful, please cite it. The code is archived on Zenodo; the DOI [10.5281/zenodo.23118991](https://doi.org/10.5281/zenodo.23118991) covers all versions and always resolves to the latest one.
-
-```bibtex
-@misc{li2026drivejev,
-  title  = {DriveJev: Real-Time Driving Behaviour Selection with a Vision-Language Decision Model},
-  author = {Jingguang Li and Kailang Ma and Zuyi Guo and Yebo Wu and Heye Huang},
-  year   = {2026},
-  doi    = {10.5281/zenodo.23118991},
-  howpublished = {\url{https://github.com/benmagnifico/DriveJev}}
-}
-```
+DriveJev builds on [Qwen-Drive-1.0](https://huggingface.co/Qwen/Qwen-Drive-1.0-4B) as its backbone and image processing. Its form of answering is inspired by TypeSafe's Jev decision model and its open reconstruction [Kev](https://github.com/jaredpalmer/kev). The JevPilot driving module runs in [JevPilot](https://github.com/standardagents/jevpilot). We thank the authors of Bench2Drive, CARLA, NAVSIM, OpenScene, nuPlan, VLADBench and WaymoQA for their benchmarks and data.
 
 ## License
 
-The DriveJev code is released under the MIT license ([LICENSE](LICENSE)). The backbone weights in the model folder keep their Apache 2.0 license; JevPilot keeps its own terms.
+The DriveJev code is released under the MIT license ([LICENSE](LICENSE)). The backbone weights keep their Apache 2.0 license. Bench2Drive, NAVSIM, nuPlan, nuScenes and Waymo data must be obtained by each user under the original licences; the nuPlan images in the demos are used under the CC BY-NC 4.0 licence. The training code is not released.

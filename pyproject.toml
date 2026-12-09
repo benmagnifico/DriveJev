@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drivejev"
+version = "1.0.2"
+description = "DriveJev: a calibrated vision-language decision model for real-time driving behaviour selection"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+  {name = "Jingguang Li"}, {name = "Kailang Ma"}, {name = "Zuyi Guo"},
+  {name = "Yebo Wu"}, {name = "Kyunghwan Choi"}, {name = "Heye Huang"},
+]
+dependencies = [
+  "torch>=2.8", "transformers>=5.14", "accelerate", "peft>=0.18", "safetensors",
+  "flash-linear-attention", "huggingface_hub>=1.0", "pillow", "numpy",
+]
+
+[project.urls]
+Homepage = "https://benmagnifico.github.io/DriveJev/"
+Repository = "https://github.com/benmagnifico/DriveJev"
+Weights = "https://huggingface.co/benmagnifico/DriveJev-4B"
+
+[tool.setuptools.packages.find]
+include = ["drivejev*"]
